@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EnglishNow — Tiếng Anh cho người làm sản xuất</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#15181b; --panel:#1f2327; --panel-2:#262b30; --line:#33393f;
+  --amber:#f0a83c; --amber-dim:#7a5a26; --steel:#6f93a8;
+  --text:#e8e6df; --text-dim:#9aa0a6; --danger:#d9694f; --good:#6fae7f;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;}
+body{padding-bottom:2rem;}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px;}
+header{padding:18px 16px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10;}
+header .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--amber);text-transform:uppercase;}
+header h1{font-family:'Oswald',sans-serif;font-weight:600;font-size:22px;margin:2px 0 0;}
+header p{margin:4px 0 0;font-size:12.5px;color:var(--text-dim);}
+.streak-bar{display:flex;gap:14px;margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text-dim);}
+.streak-bar b{color:var(--amber);font-weight:600;}
+
+.tabs{display:flex;gap:6px;margin:12px 16px 0;}
+.tab-btn{flex:1;padding:10px 0;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text-dim);font-weight:600;font-size:13px;text-align:center;}
+.tab-btn.active{border-color:var(--amber);color:var(--amber);background:var(--panel-2);}
+.tab-btn .badge{display:inline-block;background:var(--danger);color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:4px;vertical-align:top;}
+
+section.view{display:none;padding:16px;}
+section.view.active{display:block;}
+
+label.field-label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:6px;font-family:'JetBrains Mono',monospace;letter-spacing:.04em;}
+textarea{width:100%;min-height:90px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:16px;padding:12px;font-family:'Inter';resize:vertical;}
+textarea:focus{outline:none;border-color:var(--steel);}
+
+.btn-row{display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap;}
+button{font-family:'Inter';font-weight:600;font-size:14px;border-radius:9px;border:1px solid var(--line);padding:12px 14px;background:var(--panel-2);color:var(--text);flex:1;}
+button:active{transform:scale(0.98);}
+button.primary{background:var(--amber);border-color:var(--amber);color:#241a06;}
+button.mic{background:var(--panel-2);border-color:var(--steel);color:var(--steel);}
+button.mic.on{background:var(--danger);border-color:var(--danger);color:#2a0e07;}
+button.ghost{background:transparent;}
+button.small{flex:none;padding:8px 12px;font-size:12px;}
+button.filter-chip{flex:none;padding:6px 12px;font-size:12px;border-radius:16px;background:var(--panel);color:var(--text-dim);}
+button.filter-chip.active{background:var(--amber);color:#241a06;border-color:var(--amber);}
+button.dir-toggle{flex:none;padding:8px 14px;font-size:13px;border-color:var(--steel);color:var(--steel);}
+
+select{font-family:'Inter';font-size:13px;background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;}
+input.seconds-input{width:56px;flex:none;text-align:center;background:var(--panel-2);border:1px solid var(--steel);border-radius:8px;color:var(--text);padding:10px 6px;font-size:14px;}
+
+.status-line{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text-dim);margin-top:8px;min-height:16px;}
+.status-line.err{color:var(--danger);}
+.status-line.ok{color:var(--good);}
+
+.result-card{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;}
+.result-card .lbl{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);letter-spacing:.08em;}
+.result-card .en{font-size:19px;line-height:1.45;margin:8px 0 0;font-weight:500;}
+.result-card .phon{font-size:13px;color:var(--steel);margin-top:6px;font-family:'JetBrains Mono',monospace;}
+.rate-block{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
+.rate-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
+.rate-lbl{font-size:12px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;}
+.rate-val{font-size:14px;color:var(--amber);font-weight:600;font-family:'JetBrains Mono',monospace;}
+input[type="range"]{width:100%;accent-color:var(--amber);height:28px;}
+.rate-ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-dim);margin-top:-2px;}
+
+.newwords{margin-top:14px;}
+.newwords .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.newwords .head span{font-size:12px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;}
+.chip-list{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{display:flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--amber-dim);border-radius:20px;padding:6px 6px 6px 12px;font-size:13px;}
+.chip .w{font-weight:600;}
+.chip .m{color:var(--text-dim);font-size:12px;}
+.chip select{font-size:11px;padding:4px 6px;}
+.chip button{border-radius:14px;padding:4px 10px;font-size:11px;border-color:var(--amber);color:var(--amber);background:transparent;flex:none;}
+
+.history{margin-top:20px;}
+.history .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.history h3{font-size:12px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;margin:0;}
+.hist-item{border-top:1px solid var(--line);padding:10px 0;font-size:13px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.hist-item .body{flex:1;}
+.hist-item .vi{color:var(--text-dim);}
+.hist-item .en{color:var(--text);margin-top:3px;}
+.hist-item .actions{display:flex;gap:6px;flex:none;}
+.hist-item .actions button{flex:none;padding:6px 8px;font-size:12px;border-radius:8px;}
+
+.lib-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+.lib-count{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--amber);}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+input.search{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:9px;color:var(--text);font-size:15px;padding:10px 12px;margin-bottom:12px;}
+.lib-list{border-top:1px solid var(--line);}
+.lib-row{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);gap:8px;}
+.lib-row .w{font-weight:600;font-size:14px;}
+.lib-row .m{font-size:12px;color:var(--text-dim);margin-top:2px;}
+.lib-row .right{display:flex;align-items:center;gap:6px;flex:none;}
+.lib-row select{font-size:10px;padding:3px 5px;}
+.lib-row .x{background:transparent;border:none;color:var(--danger);font-size:16px;padding:4px 8px;flex:none;width:auto;}
+
+.review-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:14px;text-align:center;}
+.review-card .prompt-lbl{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--steel);letter-spacing:.08em;}
+.review-card .prompt{font-size:20px;font-weight:600;margin:10px 0;}
+.review-card .answer{font-size:18px;color:var(--amber);margin:10px 0 4px;display:none;}
+.review-card .answer-phon{font-size:12px;color:var(--steel);font-family:'JetBrains Mono',monospace;display:none;}
+.review-progress{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text-dim);margin-top:6px;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+.stat-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;}
+.stat-box .num{font-family:'Oswald',sans-serif;font-size:24px;color:var(--amber);}
+.stat-box .lbl{font-size:11px;color:var(--text-dim);margin-top:2px;}
+
+.hint{font-size:12px;color:var(--text-dim);line-height:1.6;margin-top:14px;padding:12px;background:var(--panel);border-radius:10px;border:1px dashed var(--line);}
+.hint b{color:var(--text);}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Tiếng Anh cho người làm sản xuất</div>
+  <h1>EnglishNow</h1>
+  <p>Dịch nhanh · Cụm từ chuyên ngành · Ôn tập mỗi ngày</p>
+  <div class="streak-bar">
+    <span>🔥 Chuỗi: <b id="streak-count">0</b> ngày</span>
+    <span>📚 Đã ôn hôm nay: <b id="today-reviews">0</b></span>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab-btn active" data-tab="translate">Dịch</div>
+  <div class="tab-btn" data-tab="review">Ôn tập<span class="badge" id="due-badge" style="display:none;">0</span></div>
+  <div class="tab-btn" data-tab="library">Thư viện</div>
+</div>
+
+<!-- ============ TAB DỊCH ============ -->
+<section class="view active" id="view-translate">
+  <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
+    <button class="dir-toggle" id="btn-direction">🇻🇳 Việt → Anh 🇬🇧</button>
+  </div>
+  <label class="field-label" id="input-label">CÂU TIẾNG VIỆT</label>
+  <textarea id="input-src" placeholder="Gõ câu tiếng Việt, hoặc bấm micro bàn phím iPhone để nói…"></textarea>
+
+  <div class="btn-row"><button class="primary" id="btn-translate">Dịch &amp; đọc to</button></div>
+  <div class="btn-row"><button class="mic" id="btn-mic-basic">🎙 Nghe liên tục</button></div>
+  <div class="btn-row">
+    <button class="mic" id="btn-mic-auto">🎙 Nghe liên tục +1s (tự dịch)</button>
+    <input type="number" class="seconds-input" id="silence-seconds" min="1" max="10" step="1" value="1">
+  </div>
+  <div class="status-line" id="status"></div>
+
+  <div class="result-card" id="result-card" style="display:none;">
+    <div class="lbl" id="result-lbl">TIẾNG ANH</div>
+    <p class="en" id="result-out"></p>
+    <p class="phon" id="result-phon"></p>
+    <div class="btn-row">
+      <button class="ghost small" id="btn-replay">🔊 Đọc lại</button>
+      <button class="ghost small" id="btn-save-phrase">+ Lưu cả câu</button>
+      <button class="ghost small" id="btn-practice-this">🎤 Luyện đọc</button>
+    </div>
+    <div class="rate-block">
+      <div class="rate-row"><span class="rate-lbl">Tốc độ đọc</span><span class="rate-val" id="rate-val">0.80x</span></div>
+      <input type="range" id="rate-slider" min="0.4" max="1.3" step="0.05" value="0.8">
+      <div class="rate-ticks"><span>Rất chậm</span><span>Bình thường</span><span>Nhanh</span></div>
+    </div>
+  </div>
+
+  <div class="newwords" id="newwords-block" style="display:none;">
+    <div class="head"><span>TỪ MỚI PHÁT HIỆN — chọn loại từ rồi thêm</span></div>
+    <div class="chip-list" id="chip-list"></div>
+  </div>
+
+  <div class="history" id="history-block" style="display:none;">
+    <div class="head">
+      <h3>LỊCH SỬ GẦN ĐÂY (tối đa 20 câu)</h3>
+      <button class="small ghost" id="btn-clear-history">Xóa tất cả</button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <div class="result-card" id="practice-panel" style="display:none;">
+    <div class="lbl">LUYỆN ĐỌC — CHẤM ĐIỂM</div>
+    <p class="en" id="practice-target"></p>
+    <p class="phon" id="practice-phon"></p>
+    <div class="btn-row">
+      <button class="ghost small" id="btn-practice-listen">🔊 Nghe mẫu</button>
+      <button class="mic" id="btn-practice-record">🎤 Bắt đầu nói</button>
+    </div>
+    <div class="status-line" id="practice-status"></div>
+    <div id="practice-result" style="display:none;margin-top:10px;">
+      <div class="lbl">KẾT QUẢ</div>
+      <p class="en" id="practice-score"></p>
+      <p style="line-height:1.7;margin-top:6px;font-size:16px;" id="practice-diff"></p>
+      <p class="status-line" id="practice-extra"></p>
+      <div class="btn-row">
+        <button class="small ghost" id="btn-practice-retry">Thử lại</button>
+        <button class="small ghost" id="btn-practice-close">Đóng</button>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:10px;">Chấm điểm dựa trên so khớp với văn bản hệ thống <b>nghe được</b> từ giọng anh — giúp phát hiện từ bị nghe nhầm/bỏ sót, không phải máy đo chuẩn IPA.</p>
+  </div>
+
+  <div class="hint">
+    <b>Nghe liên tục:</b> chỉ ghi lời nói vào ô nhập, tự bấm Dịch khi muốn.<br>
+    <b>Nghe liên tục +Ns:</b> ngừng nói đủ N giây → app <b>tự nhận biết</b> anh vừa nói tiếng Việt hay tiếng Anh, tự dịch sang chiều còn lại, đọc to, rồi quay lại nghe tiếp. Nói tiếng Việt → nghe bản tiếng Anh; nói tiếng Anh → nghe bản tiếng Việt.<br>
+    <b>Lưu ý:</b> micro nghe theo ngôn ngữ của nút 🇻🇳/🇬🇧 phía trên. Để mặc định Việt→Anh vẫn bắt được câu tiếng Anh thông dụng; nếu anh nói tiếng Anh nhiều và bị nghe sai, bấm đảo sang 🇬🇧 Anh→Việt để micro nghe tiếng Anh chuẩn hơn.<br><br>
+    Kết nối tai nghe Bluetooth với điện thoại trước — app tự phát âm và nhận micro qua tai nghe.
+  </div>
+</section>
+
+<!-- ============ TAB ÔN TẬP ============ -->
+<section class="view" id="view-review">
+  <div class="stats-grid">
+    <div class="stat-box"><div class="num" id="stat-total">0</div><div class="lbl">Tổng từ &amp; cụm</div></div>
+    <div class="stat-box"><div class="num" id="stat-learned">0</div><div class="lbl">Đã thuộc (cấp 3+)</div></div>
+    <div class="stat-box"><div class="num" id="stat-due">0</div><div class="lbl">Đến hạn ôn hôm nay</div></div>
+    <div class="stat-box"><div class="num" id="stat-streak">0</div><div class="lbl">Chuỗi ngày học 🔥</div></div>
+  </div>
+
+  <div class="review-card" id="review-card" style="display:none;">
+    <div class="prompt-lbl">NGHĨA TIẾNG VIỆT — anh nói/nhớ câu tiếng Anh</div>
+    <p class="prompt" id="review-prompt"></p>
+    <p class="answer" id="review-answer"></p>
+    <p class="answer-phon" id="review-answer-phon"></p>
+    <div class="btn-row" id="review-controls-1">
+      <button class="ghost small" id="btn-review-speak">🎤 Nói thử</button>
+      <button class="small" id="btn-review-reveal">Xem đáp án</button>
+    </div>
+    <div class="status-line" id="review-status"></div>
+    <div class="btn-row" id="review-controls-2" style="display:none;">
+      <button class="small" id="btn-review-listen">🔊 Nghe</button>
+      <button class="small" style="border-color:var(--danger);color:var(--danger);" id="btn-review-wrong">Chưa nhớ</button>
+      <button class="small" style="border-color:var(--good);color:var(--good);" id="btn-review-right">Đã nhớ ✓</button>
+    </div>
+    <div class="review-progress" id="review-progress"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="primary" id="btn-start-review">▶ Bắt đầu ôn hôm nay</button>
+  </div>
+  <div class="status-line" id="review-main-status"></div>
+
+  <div class="hint">
+    <b>Cách hoạt động:</b> mỗi từ/cụm có "cấp độ nhớ" từ 0–5. Trả lời đúng → lên cấp, khoảng cách ôn dài ra (1 → 2 → 4 → 7 → 15 → 30 ngày). Trả lời sai → về cấp 0, ôn lại ngày mai. Mỗi phiên tối đa 10 mục. Đây là phương pháp ôn tập ngắt quãng (spaced repetition) đã được chứng minh hiệu quả.
+  </div>
+</section>
+
+<!-- ============ TAB THƯ VIỆN ============ -->
+<section class="view" id="view-library">
+  <div class="lib-top">
+    <div class="lib-count" id="lib-count">0 mục</div>
+    <div style="display:flex;gap:6px;">
+      <button class="small" id="btn-reset-lib">Khôi phục bộ gốc</button>
+      <button class="small" id="btn-remove-base" style="border-color:var(--danger);color:var(--danger);">Xóa bộ gốc</button>
+    </div>
+  </div>
+  <div class="filter-row" id="filter-row"></div>
+  <input class="search" id="lib-search" placeholder="Tìm từ hoặc cụm từ…">
+  <div class="lib-list" id="lib-list"></div>
+</section>
+
+</div>
+
+<script>
+/* ================= DỮ LIỆU GỐC ================= */
+const TYPE_LABELS = { noun:'Danh từ', verb:'Động từ', adjective:'Tính từ', adverb:'Trạng từ', phrase:'Cụm từ', industry:'Ngành SX', other:'Khác' };
+function W(list, type){ return list.map(w => ({word:w, type, meaning:'', source:'base'})); }
+
+const BASE_WORDS = [].concat(
+  W(["I","you","he","she","it","we","they","me","him","her","us","them","my","your","our"], 'other'),
+  W(["be","have","do","go","get","make","know","think","take","see","come","want","look","use","find","give","tell","work","call","try","ask","need","feel","become","leave","put","mean","keep","let","begin","seem","help","talk","turn","start","show","hear","play","run","move","like","live","believe","bring","happen","write","provide","sit","stand","lose","pay","meet","include","continue","set","learn","change","lead","understand","watch","follow","stop","create"], 'verb'),
+  W(["time","year","people","way","day","man","thing","woman","life","child","world","school","state","student","group","country","problem","hand","part","place","case","week","company","system","program","question","government","number","night","point","home","water","room","mother","area","money","story","fact","month","lot","study","book","eye","job","word","business","issue","side","kind","head","house","service","friend","father","power","hour","game","line","end","member","law","car","city"], 'noun'),
+  W(["good","new","first","last","long","great","little","own","other","old","right","big","high","different","small","large","next","early","young","important","few","public","bad","same","able","sure","low","late","hard","real","best","easy","strong","possible","whole","free","full","special","clear","recent","certain","personal","open","red","similar","difficult","major","wrong"], 'adjective'),
+  W(["now","also","well","only","then","very","just","still","so","too","even","back","again","here","there","today","yesterday","tomorrow","always","never","often","usually","sometimes","quickly","slowly"], 'adverb'),
+  W(["in","on","at","by","for","with","about","against","between","into","through","during","before","after","above","below","to","from","up","down","over","under","and","but","or"], 'other'),
+  W(["one","two","three","four","five","six","seven","eight","nine","ten","hundred","thousand","million","minute","second","morning","afternoon","evening","weekend"], 'other'),
+  W(["report","meeting","email","data","plan","target","result","cost","price","quality","process","factory","production","manager","director","team","schedule","deadline","budget","order","customer","product","machine","material","staff","department","project","performance","output"], 'noun'),
+  W(["what","who","where","when","why","how","which","please","thank","sorry","yes","no","okay","maybe","welcome","excuse","name","address","phone","message"], 'other')
+);
+
+/* Cụm từ chuyên ngành sản xuất / nhà máy thép */
+function P(list){ return list.map(x => ({word:x[0], meaning:x[1], type:'industry', source:'base'})); }
+const INDUSTRY_PHRASES = P([
+  // An toàn lao động
+  ["Safety first","An toàn là trên hết"],
+  ["Wear your protective equipment","Hãy mang thiết bị bảo hộ"],
+  ["This area is restricted","Khu vực này bị hạn chế ra vào"],
+  ["Watch out for the crane","Cẩn thận cần cẩu"],
+  ["Report any unsafe conditions","Báo cáo mọi điều kiện không an toàn"],
+  ["Emergency exit is over there","Lối thoát hiểm ở đằng kia"],
+  ["Do not touch the hot surface","Không chạm vào bề mặt nóng"],
+  ["We had zero accidents this month","Tháng này chúng tôi không có tai nạn nào"],
+  // Vận hành & thiết bị
+  ["The furnace is running normally","Lò đang chạy bình thường"],
+  ["The rolling mill is under maintenance","Máy cán đang bảo trì"],
+  ["We need to shut down the line","Chúng ta cần dừng dây chuyền"],
+  ["The equipment broke down this morning","Thiết bị bị hỏng sáng nay"],
+  ["Check the temperature of the furnace","Kiểm tra nhiệt độ lò"],
+  ["The machine needs spare parts","Máy cần phụ tùng thay thế"],
+  ["Restart the production line","Khởi động lại dây chuyền sản xuất"],
+  ["The output increased by ten percent","Sản lượng tăng mười phần trăm"],
+  ["Power consumption is too high","Tiêu hao điện năng quá cao"],
+  ["We are testing a new process","Chúng tôi đang thử nghiệm quy trình mới"],
+  // Họp giao ca & báo cáo
+  ["Let me summarize the shift report","Để tôi tóm tắt báo cáo ca"],
+  ["Production met the target today","Hôm nay sản xuất đạt chỉ tiêu"],
+  ["We are behind schedule","Chúng ta đang chậm tiến độ"],
+  ["The quality is within standard","Chất lượng nằm trong tiêu chuẩn"],
+  ["There was a delay in the night shift","Ca đêm có sự chậm trễ"],
+  ["Please send me the daily report","Vui lòng gửi tôi báo cáo hàng ngày"],
+  ["The data shows an abnormal trend","Dữ liệu cho thấy xu hướng bất thường"],
+  ["We will discuss this in the morning meeting","Chúng ta sẽ bàn việc này trong cuộc họp sáng"],
+  // Sự cố & xử lý
+  ["We found the root cause","Chúng tôi đã tìm ra nguyên nhân gốc"],
+  ["The problem has been fixed","Sự cố đã được khắc phục"],
+  ["It was a human error","Đó là lỗi do con người"],
+  ["We need corrective action","Chúng ta cần hành động khắc phục"],
+  ["How long will the repair take","Việc sửa chữa mất bao lâu"],
+  ["Stop the machine immediately","Dừng máy ngay lập tức"],
+  ["The downtime was two hours","Thời gian dừng máy là hai giờ"],
+  // Tiếp khách & audit
+  ["Welcome to our factory","Chào mừng đến nhà máy chúng tôi"],
+  ["Let me show you around","Để tôi dẫn anh đi tham quan"],
+  ["Please follow the safety guide","Vui lòng tuân theo hướng dẫn an toàn"],
+  ["This is our steelmaking plant","Đây là nhà máy luyện thép của chúng tôi"],
+  ["Our capacity is one million tons per year","Công suất của chúng tôi là một triệu tấn mỗi năm"],
+  ["Do you have any questions","Anh chị có câu hỏi nào không"],
+  ["I will send you the documents later","Tôi sẽ gửi tài liệu cho anh sau"],
+  ["Thank you for visiting us","Cảm ơn đã đến thăm chúng tôi"],
+  // Chất lượng & vật tư
+  ["The chemical composition is correct","Thành phần hóa học đạt yêu cầu"],
+  ["This batch failed the quality test","Lô này không đạt kiểm tra chất lượng"],
+  ["We need to order more raw materials","Chúng ta cần đặt thêm nguyên liệu"],
+  ["The scrap ratio is too high","Tỷ lệ phế phẩm quá cao"],
+  ["Check the inventory level","Kiểm tra mức tồn kho"],
+  ["The supplier delivered late","Nhà cung cấp giao hàng trễ"]
+]);
+
+/* ================= STATE & STORAGE ================= */
+const LIB_KEY='englishnow-lib-v3', HIST_KEY='englishnow-history-v2', RATE_KEY='englishnow-rate', STREAK_KEY='englishnow-streak';
+const SRS_INTERVALS=[1,2,4,7,15,30]; // ngày cho cấp 0..5
+let library=[], lastTranslation='', currentFilter='all';
+let direction='vi2en'; // 'vi2en' | 'en2vi'
+const phoneticCache={};
+let recognition=null, activeMode=null, silenceTimer=null, practiceRecognition=null;
+
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function normalize(w){ return (w||'').trim().toLowerCase().replace(/[^a-z' ]/g,''); }
+
+function makeItem(o){ return Object.assign({word:'',meaning:'',type:'other',source:'added',srsLevel:0,srsDue:todayStr()}, o); }
+
+function loadLibrary(){
+  try{
+    const raw=localStorage.getItem(LIB_KEY);
+    if(raw){ library=JSON.parse(raw); return; }
+    // migrate từ v2 nếu có
+    const old=localStorage.getItem('englishnow-vocab-library-v2');
+    if(old){
+      const arr=JSON.parse(old);
+      library=arr.map(x=>makeItem(x)).concat(INDUSTRY_PHRASES.map(x=>makeItem(x)));
+      saveLibrary(); return;
+    }
+  }catch(e){}
+  library=BASE_WORDS.concat(INDUSTRY_PHRASES).map(x=>makeItem(x));
+  saveLibrary();
+}
+function saveLibrary(){ try{ localStorage.setItem(LIB_KEY, JSON.stringify(library)); }catch(e){} }
+function loadHistory(){ try{ const r=localStorage.getItem(HIST_KEY); if(r) return JSON.parse(r); }catch(e){} return []; }
+function saveHistory(l){ try{ localStorage.setItem(HIST_KEY, JSON.stringify(l.slice(0,20))); }catch(e){} }
+function libHasWord(w){ const n=normalize(w); return library.some(i=>normalize(i.word)===n); }
+
+function loadStreak(){ try{ const r=localStorage.getItem(STREAK_KEY); if(r) return JSON.parse(r); }catch(e){} return {streak:0,lastDay:'',todayCount:0,countDay:''}; }
+function saveStreak(s){ try{ localStorage.setItem(STREAK_KEY, JSON.stringify(s)); }catch(e){} }
+function bumpStreak(){
+  const s=loadStreak(); const t=todayStr();
+  if(s.countDay!==t){ s.todayCount=0; s.countDay=t; }
+  s.todayCount++;
+  if(s.lastDay!==t){
+    const y=new Date(); y.setDate(y.getDate()-1);
+    const yStr=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+    s.streak=(s.lastDay===yStr)? s.streak+1 : 1;
+    s.lastDay=t;
+  }
+  saveStreak(s); renderStreak();
+}
+function renderStreak(){
+  const s=loadStreak(); const t=todayStr();
+  document.getElementById('streak-count').textContent=s.streak;
+  document.getElementById('today-reviews').textContent=(s.countDay===t)? s.todayCount : 0;
+  document.getElementById('stat-streak').textContent=s.streak;
+}
+
+function setStatus(msg,type){ const el=document.getElementById('status'); el.textContent=msg||''; el.className='status-line'+(type?' '+type:''); }
+
+/* ================= DỊCH ================= */
+const STOP_WORDS=new Set(["a","an","the","is","am","are","was","were","be","been","being","to","of","in","on","at","by","for","with","about","and","or","but","it","its","this","that","these","those","i","you","he","she","we","they","my","your","our","his","her","their","me","him","them","us","do","does","did","will","would","can","could","should","shall","may","might","not","no","so","as","if","than","then"]);
+
+async function googleTranslate(text,sl,tl){
+  const url="https://translate.googleapis.com/translate_a/single?client=gtx&sl="+sl+"&tl="+tl+"&dt=t&q="+encodeURIComponent(text);
+  const res=await fetch(url);
+  if(!res.ok) throw new Error("http "+res.status);
+  const data=await res.json();
+  let out=""; if(data&&data[0]) data[0].forEach(s=>{ if(s&&s[0]) out+=s[0]; });
+  return out.trim();
+}
+
+function extractContentWords(t){
+  const raw=t.toLowerCase().match(/[a-z']+/g)||[]; const seen=new Set(); const out=[];
+  raw.forEach(w=>{ const c=w.replace(/'s$/,''); if(c.length<2||STOP_WORDS.has(c)||seen.has(c))return; seen.add(c); out.push(c); });
+  return out;
+}
+async function findNewWords(enText){
+  const cands=extractContentWords(enText).filter(w=>!libHasWord(w));
+  const out=[];
+  for(const w of cands.slice(0,8)){
+    let m=''; try{ m=await googleTranslate(w,'en','vi'); }catch(e){}
+    out.push({word:w, meaning_vi:m});
+  }
+  return out;
+}
+
+async function getPhonetic(word){
+  const k=word.toLowerCase();
+  if(phoneticCache[k]!==undefined) return phoneticCache[k];
+  try{
+    const res=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(k));
+    if(!res.ok){ phoneticCache[k]=''; return ''; }
+    const d=await res.json(); let ph='';
+    if(Array.isArray(d)&&d[0]){ if(d[0].phonetic)ph=d[0].phonetic; else if(d[0].phonetics){ const t=d[0].phonetics.find(p=>p.text); if(t)ph=t.text; } }
+    phoneticCache[k]=ph; return ph;
+  }catch(e){ phoneticCache[k]=''; return ''; }
+}
+async function buildPhoneticLine(t){
+  const ws=(t.match(/[A-Za-z']+/g)||[]).slice(0,14);
+  if(!ws.length) return '';
+  const rs=await Promise.all(ws.map(w=>getPhonetic(w)));
+  return ws.map((w,i)=>rs[i]||w).join(' ');
+}
+
+function getRate(){ return parseFloat(document.getElementById('rate-slider').value)||0.8; }
+function speak(text,lang,rateOverride){
+  try{
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+    setTimeout(()=>{
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang=lang||'en-US'; u.rate=rateOverride||getRate();
+      window.speechSynthesis.speak(u);
+    },150);
+  }catch(e){}
+}
+function speakEnglish(t,r){ speak(t,'en-US',r); }
+
+document.getElementById('rate-slider').addEventListener('input',e=>{
+  document.getElementById('rate-val').textContent=parseFloat(e.target.value).toFixed(2)+'x';
+  try{ localStorage.setItem(RATE_KEY,e.target.value); }catch(err){}
+});
+(function(){ try{ const s=localStorage.getItem(RATE_KEY); if(s){ document.getElementById('rate-slider').value=s; document.getElementById('rate-val').textContent=parseFloat(s).toFixed(2)+'x'; } }catch(e){} })();
+
+/* Đảo chiều dịch */
+document.getElementById('btn-direction').onclick=()=>{
+  direction=(direction==='vi2en')?'en2vi':'vi2en';
+  const btn=document.getElementById('btn-direction');
+  if(direction==='vi2en'){
+    btn.textContent='🇻🇳 Việt → Anh 🇬🇧';
+    document.getElementById('input-label').textContent='CÂU TIẾNG VIỆT';
+    document.getElementById('input-src').placeholder='Gõ câu tiếng Việt, hoặc bấm micro bàn phím iPhone để nói…';
+    document.getElementById('result-lbl').textContent='TIẾNG ANH';
+  }else{
+    btn.textContent='🇬🇧 Anh → Việt 🇻🇳';
+    document.getElementById('input-label').textContent='ENGLISH SENTENCE';
+    document.getElementById('input-src').placeholder='Type or dictate the English sentence…';
+    document.getElementById('result-lbl').textContent='TIẾNG VIỆT';
+  }
+  if(activeMode){ stopRecognition(); resetMicButtons(); }
+};
+
+function typeSelectHtml(sel){
+  let h=''; Object.keys(TYPE_LABELS).forEach(k=>{ h+='<option value="'+k+'"'+(k===sel?' selected':'')+'>'+TYPE_LABELS[k]+'</option>'; });
+  return h;
+}
+
+function renderNewWords(nws){
+  const block=document.getElementById('newwords-block'), list=document.getElementById('chip-list');
+  list.innerHTML='';
+  const unseen=(nws||[]).filter(n=>n.word&&!libHasWord(n.word));
+  if(!unseen.length){ block.style.display='none'; return; }
+  block.style.display='block';
+  unseen.forEach(nw=>{
+    const chip=document.createElement('div'); chip.className='chip';
+    chip.innerHTML='<span class="w"></span><span class="m"></span><select></select>';
+    chip.querySelector('.w').textContent=nw.word;
+    chip.querySelector('.m').textContent=nw.meaning_vi||'';
+    chip.querySelector('select').innerHTML=typeSelectHtml(nw.word.includes(' ')?'phrase':'other');
+    const btn=document.createElement('button'); btn.textContent='+ Thêm';
+    btn.onclick=()=>{
+      library.push(makeItem({word:nw.word,meaning:nw.meaning_vi||'',type:chip.querySelector('select').value}));
+      saveLibrary(); renderLibrary(); renderStats(); chip.remove();
+      if(!list.children.length) block.style.display='none';
+    };
+    chip.appendChild(btn); list.appendChild(chip);
+  });
+}
+
+document.getElementById('btn-save-phrase').onclick=()=>{
+  if(!lastTranslation) return;
+  const src=document.getElementById('input-src').value.trim();
+  const en=(direction==='vi2en')?lastTranslation:src;
+  const vi=(direction==='vi2en')?src:lastTranslation;
+  if(libHasWord(en)){ setStatus('Cụm này đã có trong thư viện.','ok'); return; }
+  library.push(makeItem({word:en,meaning:vi,type:'phrase'}));
+  saveLibrary(); renderLibrary(); renderStats();
+  setStatus('Đã lưu cụm vào thư viện.','ok');
+};
+
+function pushHistory(vi,en){
+  const h=loadHistory(); h.unshift({vi,en,t:Date.now()}); saveHistory(h); renderHistoryList(h);
+}
+function renderHistoryList(hist){
+  const block=document.getElementById('history-block'), list=document.getElementById('history-list');
+  if(!hist||!hist.length){ block.style.display='none'; return; }
+  block.style.display='block'; list.innerHTML='';
+  hist.slice(0,20).forEach((h,idx)=>{
+    const div=document.createElement('div'); div.className='hist-item';
+    const body=document.createElement('div'); body.className='body';
+    const vi=document.createElement('div'); vi.className='vi'; vi.textContent=h.vi;
+    const en=document.createElement('div'); en.className='en'; en.textContent=h.en;
+    body.appendChild(vi); body.appendChild(en);
+    const acts=document.createElement('div'); acts.className='actions';
+    const p=document.createElement('button'); p.textContent='🔊'; p.onclick=()=>speakEnglish(h.en);
+    const pr=document.createElement('button'); pr.textContent='🎤'; pr.onclick=()=>openPractice(h.en);
+    const d=document.createElement('button'); d.textContent='✕'; d.style.color='var(--danger)';
+    d.onclick=()=>{ const c=loadHistory(); c.splice(idx,1); saveHistory(c); renderHistoryList(c); };
+    acts.appendChild(p); acts.appendChild(pr); acts.appendChild(d);
+    div.appendChild(body); div.appendChild(acts); list.appendChild(div);
+  });
+}
+document.getElementById('btn-clear-history').onclick=()=>{ saveHistory([]); renderHistoryList([]); };
+
+async function handleTranslate(){
+  const src=document.getElementById('input-src').value.trim();
+  if(!src){ setStatus('Anh chưa nhập câu nào.','err'); return; }
+  setStatus('Đang dịch…');
+  document.getElementById('result-card').style.display='none';
+  const sl=(direction==='vi2en')?'vi':'en', tl=(direction==='vi2en')?'en':'vi';
+  try{
+    const out=await googleTranslate(src,sl,tl);
+    lastTranslation=out;
+    document.getElementById('result-out').textContent=out;
+    document.getElementById('result-card').style.display='block';
+    setStatus('Đã dịch xong.','ok');
+    bumpStreak();
+    if(direction==='vi2en'){
+      document.getElementById('result-phon').textContent='Đang tải phiên âm…';
+      speakEnglish(out);
+      pushHistory(src,out);
+      buildPhoneticLine(out).then(l=>{ document.getElementById('result-phon').textContent=l?'/ '+l+' /':''; });
+      const nw=await findNewWords(out); renderNewWords(nw);
+    }else{
+      document.getElementById('result-phon').textContent='';
+      speak(out,'vi-VN');
+      pushHistory(out,src); // lưu: vi=bản dịch, en=câu gốc tiếng Anh
+      const nw=await findNewWords(src); renderNewWords(nw);
+    }
+  }catch(e){ setStatus('Không dịch được, kiểm tra mạng và thử lại.','err'); }
+}
+document.getElementById('btn-translate').onclick=()=>handleTranslate();
+
+/* Tự phát hiện ngôn ngữ cho chế độ Nghe +Ns */
+const VI_DIACRITICS=/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
+const VI_COMMON=new Set(['tôi','anh','em','chúng','của','và','là','có','không','được','này','cho','với','các','một','đã','sẽ','ở','đi','làm']);
+function detectIsVietnamese(text){
+  if(VI_DIACRITICS.test(text)) return true;
+  const words=text.toLowerCase().split(/\s+/);
+  let viHits=0;
+  words.forEach(w=>{ if(VI_COMMON.has(w)) viHits++; });
+  return viHits>=1 && viHits>=words.length*0.15;
+}
+
+async function handleAutoTranslate(){
+  const src=document.getElementById('input-src').value.trim();
+  if(!src){ setStatus('Anh chưa nói câu nào.','err'); return; }
+  const isVi=detectIsVietnamese(src);
+  const sl=isVi?'vi':'en', tl=isVi?'en':'vi';
+  setStatus('Phát hiện: '+(isVi?'tiếng Việt → dịch sang Anh':'tiếng Anh → dịch sang Việt')+'…');
+  document.getElementById('result-card').style.display='none';
+  try{
+    const out=await googleTranslate(src,sl,tl);
+    lastTranslation=out;
+    document.getElementById('result-lbl').textContent=isVi?'TIẾNG ANH':'TIẾNG VIỆT';
+    document.getElementById('result-out').textContent=out;
+    document.getElementById('result-card').style.display='block';
+    setStatus('Đã dịch xong ('+(isVi?'Việt → Anh':'Anh → Việt')+').','ok');
+    bumpStreak();
+    if(isVi){
+      document.getElementById('result-phon').textContent='Đang tải phiên âm…';
+      speakEnglish(out);
+      pushHistory(src,out);
+      buildPhoneticLine(out).then(l=>{ document.getElementById('result-phon').textContent=l?'/ '+l+' /':''; });
+      const nw=await findNewWords(out); renderNewWords(nw);
+    }else{
+      document.getElementById('result-phon').textContent='';
+      speak(out,'vi-VN');
+      pushHistory(out,src);
+      const nw=await findNewWords(src); renderNewWords(nw);
+    }
+  }catch(e){ setStatus('Không dịch được, thử lại.','err'); }
+}
+document.getElementById('btn-replay').onclick=()=>{ if(lastTranslation) speak(lastTranslation,(direction==='vi2en')?'en-US':'vi-VN'); };
+document.getElementById('btn-practice-this').onclick=()=>{
+  const en=(direction==='vi2en')?lastTranslation:document.getElementById('input-src').value.trim();
+  if(en) openPractice(en);
+};
+
+/* ================= MICRO ================= */
+async function requestMicPermission(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return {ok:false,reason:'unsupported'};
+  try{ const s=await navigator.mediaDevices.getUserMedia({audio:true}); s.getTracks().forEach(t=>t.stop()); return {ok:true}; }
+  catch(e){ return {ok:false,reason:e.name||'unknown'}; }
+}
+function stopRecognition(){
+  if(recognition){ try{ recognition.onend=null; recognition.stop(); }catch(e){} }
+  recognition=null; activeMode=null; clearTimeout(silenceTimer);
+}
+function resetMicButtons(){
+  document.getElementById('btn-mic-basic').classList.remove('on');
+  document.getElementById('btn-mic-basic').textContent='🎙 Nghe liên tục';
+  document.getElementById('btn-mic-auto').classList.remove('on');
+  updateAutoBtnLabel();
+}
+function srcLang(){ return (direction==='vi2en')?'vi-VN':'en-US'; }
+function buildRecognition(mode){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR) return null;
+  const r=new SR(); r.lang=srcLang(); r.continuous=true; r.interimResults=(mode==='auto');
+  if(mode==='basic'){
+    r.onresult=e=>{ let t=''; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; document.getElementById('input-src').value=t; };
+  }else{
+    r.onresult=e=>{
+      let t=''; for(let i=e.resultIndex;i<e.results.length;i++) t+=e.results[i][0].transcript;
+      document.getElementById('input-src').value=t;
+      clearTimeout(silenceTimer);
+      const secs=Math.max(1,parseFloat(document.getElementById('silence-seconds').value)||1);
+      silenceTimer=setTimeout(async()=>{
+        const v=document.getElementById('input-src').value.trim();
+        if(v){ await handleAutoTranslate(); document.getElementById('input-src').value=''; }
+      },secs*1000);
+    };
+  }
+  r.onerror=e=>setStatus('Lỗi micro: '+e.error,'err');
+  r.onend=()=>{ if(activeMode===mode){ try{ r.start(); }catch(e){} } };
+  return r;
+}
+function updateAutoBtnLabel(){
+  const s=document.getElementById('silence-seconds').value||1;
+  const b=document.getElementById('btn-mic-auto');
+  if(activeMode!=='auto') b.textContent='🎙 Nghe liên tục +'+s+'s (tự dịch)';
+}
+document.getElementById('silence-seconds').addEventListener('input',updateAutoBtnLabel);
+
+async function toggleMic(mode){
+  const btn=document.getElementById(mode==='basic'?'btn-mic-basic':'btn-mic-auto');
+  if(activeMode===mode){ stopRecognition(); resetMicButtons(); setStatus('Đã dừng nghe.'); return; }
+  if(activeMode){ stopRecognition(); resetMicButtons(); }
+  setStatus('Đang xin quyền micro…');
+  const p=await requestMicPermission();
+  if(!p.ok){
+    setStatus(p.reason==='NotAllowedError'?'Micro bị chặn. Vào Cài đặt > Safari > Micrô, chọn Cho phép.':'Không lấy được quyền micro ('+p.reason+').','err');
+    return;
+  }
+  recognition=buildRecognition(mode);
+  if(!recognition){ setStatus('Trình duyệt không hỗ trợ nhận diện giọng nói.','err'); return; }
+  activeMode=mode;
+  btn.classList.add('on');
+  btn.textContent=(mode==='basic')?'⏹ Đang nghe…':'⏹ Đang nghe… (im lặng để tự dịch)';
+  setStatus('Đang lắng nghe qua micro / tai nghe Bluetooth…');
+  try{ recognition.start(); }catch(e){ setStatus('Không khởi động được.','err'); }
+}
+document.getElementById('btn-mic-basic').onclick=()=>toggleMic('basic');
+document.getElementById('btn-mic-auto').onclick=()=>toggleMic('auto');
+
+/* ================= LUYỆN ĐỌC ================= */
+function tokenizeWords(s){ return (s.toLowerCase().match(/[a-z']+/g)||[]); }
+function diffWords(target,said){
+  const a=tokenizeWords(target), b=tokenizeWords(said);
+  const n=a.length,m=b.length;
+  const dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--) dp[i][j]=(a[i]===b[j])?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const mA=new Array(n).fill(false), mB=new Array(m).fill(false);
+  let i=0,j=0;
+  while(i<n&&j<m){ if(a[i]===b[j]){mA[i]=true;mB[j]=true;i++;j++;} else if(dp[i+1][j]>=dp[i][j+1])i++; else j++; }
+  return {a,b,mA,mB};
+}
+function renderPracticeResult(target,said){
+  const {a,b,mA,mB}=diffWords(target,said);
+  const mc=mA.filter(Boolean).length;
+  const score=a.length?Math.round(mc/a.length*100):0;
+  document.getElementById('practice-score').textContent='Điểm khớp: '+score+'% ('+mc+'/'+a.length+' từ)';
+  document.getElementById('practice-diff').innerHTML=a.map((w,i)=>'<span style="color:'+(mA[i]?'var(--good)':'var(--danger)')+';'+(mA[i]?'':'text-decoration:line-through;')+'">'+w+'</span>').join(' ');
+  const extra=b.filter((w,i)=>!mB[i]);
+  document.getElementById('practice-extra').textContent=extra.length?'Nghe được thêm: "'+extra.join(' ')+'"':(score===100?'Chính xác hoàn toàn! 🎉':'');
+  document.getElementById('practice-result').style.display='block';
+}
+function openPractice(en){
+  document.getElementById('practice-target').textContent=en;
+  document.getElementById('practice-phon').textContent='';
+  document.getElementById('practice-result').style.display='none';
+  document.getElementById('practice-status').textContent='';
+  document.getElementById('practice-panel').style.display='block';
+  document.getElementById('practice-panel').scrollIntoView({behavior:'smooth',block:'center'});
+  buildPhoneticLine(en).then(l=>{ document.getElementById('practice-phon').textContent=l?'/ '+l+' /':''; });
+}
+document.getElementById('btn-practice-listen').onclick=()=>{ const t=document.getElementById('practice-target').textContent; if(t) speakEnglish(t); };
+document.getElementById('btn-practice-retry').onclick=()=>{ document.getElementById('practice-result').style.display='none'; document.getElementById('practice-status').textContent=''; };
+document.getElementById('btn-practice-close').onclick=()=>{ document.getElementById('practice-panel').style.display='none'; if(practiceRecognition){try{practiceRecognition.stop();}catch(e){} practiceRecognition=null;} };
+document.getElementById('btn-practice-record').onclick=async()=>{
+  const target=document.getElementById('practice-target').textContent;
+  if(!target) return;
+  if(activeMode){ stopRecognition(); resetMicButtons(); }
+  document.getElementById('practice-status').textContent='Đang xin quyền micro…';
+  const p=await requestMicPermission();
+  if(!p.ok){ document.getElementById('practice-status').textContent='Không lấy được quyền micro.'; return; }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ document.getElementById('practice-status').textContent='Trình duyệt không hỗ trợ.'; return; }
+  practiceRecognition=new SR(); practiceRecognition.lang='en-US'; practiceRecognition.continuous=false; practiceRecognition.interimResults=false;
+  document.getElementById('practice-status').textContent='Đang nghe… hãy đọc câu tiếng Anh ở trên.';
+  practiceRecognition.onresult=e=>{
+    const said=e.results[0][0].transcript;
+    document.getElementById('practice-status').textContent='Anh đã đọc: "'+said+'"';
+    renderPracticeResult(target,said);
+    bumpStreak();
+  };
+  practiceRecognition.onerror=e=>{ document.getElementById('practice-status').textContent='Lỗi micro: '+e.error; };
+  practiceRecognition.onend=()=>{ try{ window.speechSynthesis.speak(new SpeechSynthesisUtterance('')); }catch(e){} };
+  try{ practiceRecognition.start(); }catch(e){ document.getElementById('practice-status').textContent='Không khởi động được micro.'; }
+};
+
+/* ================= ÔN TẬP (SPACED REPETITION) ================= */
+let reviewQueue=[], reviewIdx=0;
+
+function getDueItems(){
+  const t=todayStr();
+  return library.filter(i=>i.meaning && (i.srsDue||t)<=t);
+}
+function renderStats(){
+  document.getElementById('stat-total').textContent=library.length;
+  document.getElementById('stat-learned').textContent=library.filter(i=>(i.srsLevel||0)>=3).length;
+  const due=getDueItems().length;
+  document.getElementById('stat-due').textContent=due;
+  const badge=document.getElementById('due-badge');
+  if(due>0){ badge.style.display='inline-block'; badge.textContent=due>99?'99+':due; } else badge.style.display='none';
+  renderStreak();
+}
+
+document.getElementById('btn-start-review').onclick=()=>{
+  reviewQueue=getDueItems().sort(()=>Math.random()-0.5).slice(0,10);
+  if(!reviewQueue.length){
+    document.getElementById('review-main-status').textContent='Không có mục nào đến hạn hôm nay. Quay lại vào ngày mai, hoặc thêm từ mới có nghĩa tiếng Việt vào thư viện!';
+    return;
+  }
+  reviewIdx=0;
+  document.getElementById('review-main-status').textContent='';
+  document.getElementById('review-card').style.display='block';
+  showReviewItem();
+};
+
+function showReviewItem(){
+  if(reviewIdx>=reviewQueue.length){
+    document.getElementById('review-card').style.display='none';
+    document.getElementById('review-main-status').textContent='🎉 Hoàn thành phiên ôn! Đã ôn '+reviewQueue.length+' mục.';
+    renderStats();
+    return;
+  }
+  const item=reviewQueue[reviewIdx];
+  document.getElementById('review-prompt').textContent=item.meaning;
+  const ans=document.getElementById('review-answer');
+  ans.textContent=item.word; ans.style.display='none';
+  document.getElementById('review-answer-phon').style.display='none';
+  document.getElementById('review-controls-1').style.display='flex';
+  document.getElementById('review-controls-2').style.display='none';
+  document.getElementById('review-status').textContent='';
+  document.getElementById('review-progress').textContent=(reviewIdx+1)+' / '+reviewQueue.length+' · cấp nhớ hiện tại: '+(item.srsLevel||0);
+}
+
+document.getElementById('btn-review-reveal').onclick=async()=>{
+  const item=reviewQueue[reviewIdx];
+  document.getElementById('review-answer').style.display='block';
+  document.getElementById('review-controls-1').style.display='none';
+  document.getElementById('review-controls-2').style.display='flex';
+  const l=await buildPhoneticLine(item.word);
+  if(l){ const ph=document.getElementById('review-answer-phon'); ph.textContent='/ '+l+' /'; ph.style.display='block'; }
+};
+
+document.getElementById('btn-review-speak').onclick=async()=>{
+  const item=reviewQueue[reviewIdx];
+  const p=await requestMicPermission();
+  if(!p.ok){ document.getElementById('review-status').textContent='Không lấy được quyền micro.'; return; }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ document.getElementById('review-status').textContent='Trình duyệt không hỗ trợ nhận diện giọng nói.'; return; }
+  const r=new SR(); r.lang='en-US'; r.continuous=false; r.interimResults=false;
+  document.getElementById('review-status').textContent='Đang nghe… hãy nói câu tiếng Anh.';
+  r.onresult=e=>{
+    const said=e.results[0][0].transcript;
+    const {a,mA}=diffWords(item.word,said);
+    const score=a.length?Math.round(mA.filter(Boolean).length/a.length*100):0;
+    document.getElementById('review-status').textContent='Anh nói: "'+said+'" — khớp '+score+'%';
+    document.getElementById('review-answer').style.display='block';
+    document.getElementById('review-controls-1').style.display='none';
+    document.getElementById('review-controls-2').style.display='flex';
+  };
+  r.onerror=e=>{ document.getElementById('review-status').textContent='Lỗi micro: '+e.error; };
+  r.onend=()=>{ try{ window.speechSynthesis.speak(new SpeechSynthesisUtterance('')); }catch(e){} };
+  try{ r.start(); }catch(e){}
+};
+
+document.getElementById('btn-review-listen').onclick=()=>{ speakEnglish(reviewQueue[reviewIdx].word); };
+
+function gradeReview(correct){
+  const item=reviewQueue[reviewIdx];
+  if(correct){ item.srsLevel=Math.min(5,(item.srsLevel||0)+1); }
+  else{ item.srsLevel=0; }
+  const days=SRS_INTERVALS[item.srsLevel];
+  const d=new Date(); d.setDate(d.getDate()+days);
+  item.srsDue=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  saveLibrary(); bumpStreak();
+  reviewIdx++; showReviewItem();
+}
+document.getElementById('btn-review-right').onclick=()=>gradeReview(true);
+document.getElementById('btn-review-wrong').onclick=()=>gradeReview(false);
+
+/* ================= THƯ VIỆN ================= */
+const FILTERS=['all','industry','phrase','noun','verb','adjective','adverb','other'];
+const FILTER_LABELS={all:'Tất cả',industry:'Ngành SX',phrase:'Cụm từ',noun:'Danh từ',verb:'Động từ',adjective:'Tính từ',adverb:'Trạng từ',other:'Khác'};
+
+function renderFilterRow(){
+  const row=document.getElementById('filter-row'); row.innerHTML='';
+  FILTERS.forEach(f=>{
+    const b=document.createElement('button');
+    b.className='filter-chip'+(currentFilter===f?' active':'');
+    b.textContent=FILTER_LABELS[f];
+    b.onclick=()=>{ currentFilter=f; renderLibrary(document.getElementById('lib-search').value); };
+    row.appendChild(b);
+  });
+}
+function renderLibrary(ft){
+  renderFilterRow();
+  const listEl=document.getElementById('lib-list'), countEl=document.getElementById('lib-count');
+  const f=(ft||'').toLowerCase();
+  const rows=library
+    .filter(i=>currentFilter==='all'||i.type===currentFilter)
+    .filter(i=>!f||i.word.toLowerCase().includes(f)||(i.meaning||'').toLowerCase().includes(f))
+    .sort((a,b)=>a.word.localeCompare(b.word));
+  countEl.textContent=library.length+' mục ('+rows.length+' hiển thị)';
+  listEl.innerHTML='';
+  rows.forEach(item=>{
+    const row=document.createElement('div'); row.className='lib-row';
+    const left=document.createElement('div');
+    left.innerHTML='<div class="w"></div><div class="m"></div>';
+    left.querySelector('.w').textContent=item.word;
+    left.querySelector('.m').textContent=item.meaning||'';
+    const right=document.createElement('div'); right.className='right';
+    const sel=document.createElement('select'); sel.innerHTML=typeSelectHtml(item.type);
+    sel.onchange=()=>{ item.type=sel.value; saveLibrary(); };
+    right.appendChild(sel);
+    const pl=document.createElement('button'); pl.textContent='🔊'; pl.className='x'; pl.style.color='var(--steel)';
+    pl.onclick=()=>speakEnglish(item.word);
+    right.appendChild(pl);
+    if(item.source!=='base'){
+      const del=document.createElement('button'); del.className='x'; del.textContent='✕';
+      del.onclick=()=>{ library=library.filter(w=>w!==item); saveLibrary(); renderLibrary(document.getElementById('lib-search').value); renderStats(); };
+      right.appendChild(del);
+    }
+    row.appendChild(left); row.appendChild(right);
+    listEl.appendChild(row);
+  });
+}
+document.getElementById('lib-search').oninput=e=>renderLibrary(e.target.value);
+document.getElementById('btn-reset-lib').onclick=()=>{
+  const extra=library.filter(w=>w.source!=='base');
+  library=BASE_WORDS.concat(INDUSTRY_PHRASES).map(x=>makeItem(x)).concat(extra);
+  saveLibrary(); renderLibrary(document.getElementById('lib-search').value); renderStats();
+};
+document.getElementById('btn-remove-base').onclick=()=>{
+  const bc=library.filter(w=>w.source==='base').length;
+  if(!bc) return;
+  if(!confirm('Xóa toàn bộ '+bc+' mục gốc (300 từ cơ bản + cụm từ ngành)? Các mục anh tự thêm được giữ lại. Có thể khôi phục bằng nút "Khôi phục bộ gốc".')) return;
+  library=library.filter(w=>w.source!=='base');
+  saveLibrary(); renderLibrary(document.getElementById('lib-search').value); renderStats();
+};
+
+/* ================= TABS & INIT ================= */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='review') renderStats();
+  };
+});
+
+loadLibrary();
+renderLibrary();
+renderHistoryList(loadHistory());
+renderStats();
+</script>
+</body>
+</html>
